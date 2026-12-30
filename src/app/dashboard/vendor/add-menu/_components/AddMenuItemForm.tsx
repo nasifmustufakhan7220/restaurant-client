@@ -26,6 +26,7 @@ import { getMenuItemCount, getPremiumVendor } from "@/lib/api/menu";
 export default function AddMenuItemForm() {
   const [imageUrls, setImageUrls] = useState<string[]>([]);
   const { data: session } = useSession();
+  const [formKey, setFormKey] = useState("");
   const router = useRouter();
 
   const handelSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
@@ -91,6 +92,8 @@ export default function AddMenuItemForm() {
           description: "Menu item created successfully.",
         });
         router.refresh();
+        setImageUrls([]);
+        setFormKey(formKey + 1); // Reset the form by changing the key
       } else {
         toast.add({
           title: "Error",
@@ -102,7 +105,7 @@ export default function AddMenuItemForm() {
 
   return (
     <CardShell className="min-w-0">
-      <form onSubmit={handelSubmit}>
+      <form key={formKey} onSubmit={handelSubmit}>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5">
           <FormField label="Item Name" htmlFor="itemName" required>
             <Input

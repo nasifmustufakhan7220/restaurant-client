@@ -104,6 +104,8 @@ const UpdateForm = ({ premium, image }: updateFormProps) => {
     businessName: "Pizza Hub",
     subscriptionPlan: premium ? "premium" : "free",
   };
+
+  console.log("email", );
   const isPremium = profile.subscriptionPlan === "premium";
 
   // CHANGED: imageUrls[0] এর বদলে imageUrl (খালি string হলে পুরোনো ছবি দেখাবে)
@@ -249,7 +251,9 @@ const UpdateForm = ({ premium, image }: updateFormProps) => {
               Cannot be changed here
             </p>
             <dl>
-              <ReadOnlyRow label="Email">{profile.email}</ReadOnlyRow>
+              <ReadOnlyRow label="Email">
+                <span className="normal-case">{profile.email}</span>
+              </ReadOnlyRow>
               <ReadOnlyRow label="Role">{profile.role}</ReadOnlyRow>
               <ReadOnlyRow label="Plan">
                 {profile.subscriptionPlan ?? "free"}

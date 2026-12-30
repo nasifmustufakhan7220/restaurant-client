@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import Image from "next/image";
 import { Lock } from "lucide-react";
 import { updateVendorProfile } from "@/lib/actions/customer";
+import { updateAdminProfile } from "@/lib/actions/admin";
 import ImageUpdateForProfile from "@/app/dashboard/customer/profile/_components/ImageUpdateForProfile";
 import { toast } from "@/components/ui/toast";
 import { useRouter } from "next/navigation";
@@ -82,11 +83,13 @@ const UpdateForm = ({
   email,
   name,
   user,
+  role = "customer",
 }: {
   id: string;
   email: string;
   name: string;
   user: string;
+  role?: "customer" | "admin";
 }) => {
   const [imageUrl, setImageUrl] = useState<string>(user || "");
   const router = useRouter();
@@ -95,7 +98,7 @@ const UpdateForm = ({
     name,
     email,
     image: user || "https://github.com/shadcn.png",
-    role: "customer",
+    role,
   };
 
   const avatarImage = imageUrl || profile.image;
@@ -113,7 +116,10 @@ const UpdateForm = ({
       image: imageUrl || profile.image || "",
     };
 
-    const result = await updateVendorProfile(id, updatedProfile);
+    const result =
+      role === "admin"
+        ? await updateAdminProfile(id, updatedProfile)
+        : await updateVendorProfile(id, updatedProfile);
 
     if(result?.modifiedCount > 0 && result?.matchedCount > 0){
         toast.add({

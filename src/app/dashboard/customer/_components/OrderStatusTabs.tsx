@@ -1,14 +1,17 @@
 import { cn } from "@/lib/utils";
 
 import { getStatusCount, statusTabs } from "./orders-data";
-import { Order } from "./order";
+import { Order, OrderStatus } from "./order";
 
-// A row of status buttons with the number of orders (design only).
-// Needs: orders (list). The first tab ("all") looks selected.
+// A row of status buttons with the number of orders.
+// The parent keeps the selected tab and filters the orders.
+type OrderStatusTabsProps = {
+  orders: Order[];
+  selectedTab: OrderStatus | "all";
+  onTabChange: (tab: OrderStatus | "all") => void;
+};
 
-const OrderStatusTabs = ({ orders }: { orders: Order[] }) => {
-  // FUNCTIONALITY: mark the really selected tab, and connect the filter here
-  const selectedTab = "all";
+const OrderStatusTabs = ({ orders, selectedTab, onTabChange }: OrderStatusTabsProps) => {
 
   return (
     <div className="flex gap-2 overflow-x-auto pb-1">
@@ -16,6 +19,7 @@ const OrderStatusTabs = ({ orders }: { orders: Order[] }) => {
         <button
           key={tab}
           type="button"
+          onClick={() => onTabChange(tab)}
           className={cn(
             "min-h-10 shrink-0 rounded-full border px-4 text-sm font-bold capitalize transition-colors",
             tab === selectedTab

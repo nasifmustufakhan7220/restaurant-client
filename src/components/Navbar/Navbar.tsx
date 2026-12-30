@@ -1,17 +1,11 @@
 "use client";
 import { useEffect, useState } from "react";
-import { MailIcon, Menu, Pizza, ShoppingCart, UserCog, X } from "lucide-react";
+import { CreditCardIcon, LayoutDashboard, LogOutIcon, Menu, Pizza, ShoppingCart, UserCog, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion"; // 🎬 MOTION
 import { signOut, useSession } from "@/lib/auth-client";
 import { SidebarTrigger } from "@/components/ui/sidebar";
-import {
-  CreditCardIcon,
-  LogOutIcon,
-  SettingsIcon,
-  UserIcon,
-} from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -21,6 +15,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import Image from "next/image";
 import { vendorOrCustomer } from "@/lib/api/orders";
+import { getAdminProfile } from "@/lib/actions/admin";
 
 type NavbarProps = {
   variant?: "home" | "dashboard";
@@ -72,16 +67,55 @@ export default function Navbar({ variant = "home" }: NavbarProps) {
   useEffect(() => {
     const id = session?.user?.id;
     if (!id) return;
+    const role = session?.user?.role;
 
     const fetchUser = async () => {
-      const u = await vendorOrCustomer(id);
+      // Admin is not allowed on the customer/vendor route, so it has its own.
+      const u =
+        role === "admin" ? await getAdminProfile(id) : await vendorOrCustomer(id);
       setUserData(u);
     };
 
     fetchUser();
-  }, [session?.user?.id]);
+  }, [session?.user?.id, session?.user?.role]);
 
-  console.log("userData in Navbar:", userData);
+  const role = session?.user?.role;
+  const displayName = userData?.name || session?.user?.name || "";
+  const displayEmail = session?.user?.email || "";
+
+  // One menu for every role, used by both the mobile and the desktop avatar.
+  const profileMenu = (
+    <DropdownMenuContent className="mt-7 w-60 p-2" align="end">
+      <div className="px-2 py-2">
+        <p className="truncate text-sm font-semibold text-foreground">{displayName}</p>
+        <p className="truncate text-xs text-muted-foreground">{displayEmail}</p>
+      </div>
+      <DropdownMenuSeparator />
+      <DropdownMenuItem render={<Link href={`/dashboard/${role}`} />}>
+        <LayoutDashboard />
+        Dashboard
+      </DropdownMenuItem>
+      <DropdownMenuItem render={<Link href={`/dashboard/${role}/profile`} />}>
+        <UserCog />
+        Profile
+      </DropdownMenuItem>
+      {role === "vendor" && (
+        <DropdownMenuItem render={<Link href="/checkout" />}>
+          <CreditCardIcon />
+          Subscription
+        </DropdownMenuItem>
+      )}
+      <DropdownMenuSeparator />
+      <DropdownMenuItem
+        variant="destructive"
+        className="cursor-pointer"
+        onClick={handelSignOut}
+      >
+        <LogOutIcon />
+        Log out
+      </DropdownMenuItem>
+    </DropdownMenuContent>
+  );
 
   return (
     <motion.header
@@ -215,29 +249,7 @@ export default function Navbar({ variant = "home" }: NavbarProps) {
                         />
                       }
                     />
-                    <DropdownMenuContent className="w-56 mt-7" align="end">
-                      <DropdownMenuItem>
-                        <UserIcon />
-                        Profile
-                      </DropdownMenuItem>
-                      <DropdownMenuItem>
-                        <CreditCardIcon />
-                        Billing
-                      </DropdownMenuItem>
-                      <DropdownMenuItem>
-                        <SettingsIcon />
-                        Settings
-                      </DropdownMenuItem>
-                      <DropdownMenuSeparator />
-                      <DropdownMenuItem
-                        variant="destructive"
-                        className="cursor-pointer hover:text-primary"
-                        onClick={handelSignOut}
-                      >
-                        <LogOutIcon />
-                        Log out
-                      </DropdownMenuItem>
-                    </DropdownMenuContent>
+                    {profileMenu}
                   </DropdownMenu>
                 </div>
               )}
@@ -297,47 +309,7 @@ export default function Navbar({ variant = "home" }: NavbarProps) {
                             />
                           }
                         />
-                        <DropdownMenuContent
-                          className="w-56 mt-7 p-6"
-                          align="end"
-                        >
-                          <DropdownMenuItem className="flex">
-                            <UserIcon />
-                            {userData?.name?.slice(0, 10)}
-                          </DropdownMenuItem>
-                          <DropdownMenuItem className="flex">
-                            <MailIcon />
-
-                            {session?.user?.email.slice(0, 15)}
-                          </DropdownMenuItem>
-                          <Link href={`/dashboard/${session?.user?.role}`}>
-                            <DropdownMenuItem>
-                              <UserCog />
-                              Profile
-                            </DropdownMenuItem>
-                          </Link>
-                          <DropdownMenuItem>
-                            <CreditCardIcon />
-                            Billing
-                          </DropdownMenuItem>
-                          <Link
-                            href={`/dashboard/${session?.user?.role}/profile`}
-                          >
-                            <DropdownMenuItem>
-                              <SettingsIcon />
-                              Settings
-                            </DropdownMenuItem>
-                          </Link>
-                          <DropdownMenuSeparator />
-                          <DropdownMenuItem
-                            variant="destructive"
-                            className="cursor-pointer hover:text-primary"
-                            onClick={handelSignOut}
-                          >
-                            <LogOutIcon />
-                            Log out
-                          </DropdownMenuItem>
-                        </DropdownMenuContent>
+                        {profileMenu}
                       </DropdownMenu>
                     </div>
                   )}

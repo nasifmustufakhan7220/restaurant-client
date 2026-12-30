@@ -1,16 +1,18 @@
 "use client";
 
-import { useState } from "react";
 import { cn } from "@/lib/utils";
 import { MenuItemData } from "@/lib/types/menu-item";
 
-// The counts match the dummy items in menuItemsData.ts.
+type StatusTabsProps = {
+  result: MenuItemData[];
+  activeTab: string;
+  onTabChange: (tab: string) => void;
+};
 
-// The status filter pills. Only the active look is state; there is no filtering yet.
-export default function StatusTabs({result}:{result:MenuItemData[]}) {
-  const [activeTab, setActiveTab] = useState("All");
+// The status filter pills. The parent keeps the active tab and filters the cards.
+export default function StatusTabs({ result, activeTab, onTabChange }: StatusTabsProps) {
   const statusTabs = [
-    { label: "All", count: 6 },
+    { label: "All", count: result.length },
     { label: "Approved", count: result.filter(item=>item.status==="Approved").length },
     { label: "Pending", count: result.filter(item=>item.status==="Pending").length },
     { label: "Rejected", count: result.filter(item=>item.status==="Rejected").length },
@@ -23,7 +25,7 @@ export default function StatusTabs({result}:{result:MenuItemData[]}) {
         <button
           key={tab.label}
           type="button"
-          onClick={() => setActiveTab(tab.label)}
+          onClick={() => onTabChange(tab.label)}
           className={cn(
             "shrink-0 rounded-full border px-4 py-2 text-sm font-semibold whitespace-nowrap transition-colors",
             activeTab === tab.label

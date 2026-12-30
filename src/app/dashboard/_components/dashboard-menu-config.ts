@@ -43,6 +43,7 @@ const adminMenuItems: DashboardMenuItem[] = [
   { label: "Manage Users", href: "/dashboard/admin/users", icon: Users },
   { label: "Manage Menu Items", href: "/dashboard/admin/menu", icon: UtensilsCrossed },
   { label: "Transactions", href: "/dashboard/admin/transactions", icon: ReceiptText },
+  { label: "Profile Settings", href: "/dashboard/admin/profile", icon: Settings },
 ];
 
 export const dashboardMenuItems: Record<Role, DashboardMenuItem[]> = {

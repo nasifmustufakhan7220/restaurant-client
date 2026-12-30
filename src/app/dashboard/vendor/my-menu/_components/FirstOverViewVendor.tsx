@@ -49,28 +49,22 @@ const FirstOverViewVendor = async () => {
 
   const customerOrderColumns = ["Customer", "Item", "Delivery", "Status"];
 
-  const customerOrders: OverviewTableRow[] = [
-    {
-      id: "rahim",
-      cells: ["Rahim", "Margherita", "24 Nov"],
-      status: "Pending",
-    },
-    {
-      id: "nusrat",
-      cells: ["Nusrat", "Pepperoni", "24 Nov"],
-      status: "Pending",
-    },
-    {
-      id: "arif",
-      cells: ["Arif", "Veggie Delight", "23 Nov"],
-      status: "Accepted",
-    },
-    {
-      id: "mitu",
-      cells: ["Mitu", "BBQ Chicken", "21 Nov"],
-      status: "Rejected",
-    },
-  ];
+  // Newest 5 orders first. Delivery shows like "24 Nov"; an unreadable date is shown as it is.
+  const formatDelivery = (date: string) => {
+    const parsed = new Date(date);
+    return Number.isNaN(parsed.getTime())
+      ? date
+      : parsed.toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+  };
+
+  const customerOrders: OverviewTableRow[] = [...acceptOrders]
+    .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+    .slice(0, 5)
+    .map((order) => ({
+      id: order._id,
+      cells: [order.customerName ?? order.customerEmail ?? "Customer", order.itemName, formatDelivery(order.deliveryDate)],
+      status: order.orderStatus,
+    }));
   return (
     <div>
       <OverviewContent

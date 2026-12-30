@@ -1,10 +1,6 @@
 
 import React from 'react';
-import VendorOrderStatusTabs from './VendorOrderStatusTabs';
-import VendorOrdersTable from './VendorOrdersTable';
-import VendorOrderCard from './VendorOrderCard';
-import EmptyState from '@/app/(public)/browse/_components/EmptyState';
-import { ClipboardList } from 'lucide-react';
+import VendorOrdersList from './VendorOrdersList';
 import { getOrders } from '@/lib/api/menu';
 import { auth } from '@/lib/auth';
 import { headers } from 'next/headers';
@@ -40,31 +36,7 @@ const FirstCustomerOrder = async () => {
     <div className="mx-auto w-full max-w-6xl space-y-4">
       
 
-      <VendorOrderStatusTabs orders={orders} />
-
-      {orders.length > 0 ? (
-        <>
-          {/* Desktop: table from lg, hidden below */}
-          <VendorOrdersTable orders={orders} />
-
-          {/* Mobile and tablet: cards */}
-          <div className="grid gap-3 lg:hidden">
-            {orders.map((order) => (
-              <VendorOrderCard key={order._id} order={order} />
-            ))}
-          </div>
-
-          <p className="text-sm text-text-secondary">
-            Showing {orders.length} of {orders.length} orders
-          </p>
-        </>
-      ) : (
-        <EmptyState
-          icon={<ClipboardList />}
-          title="No orders yet"
-          text="Orders for your items will appear here."
-        />
-      )}
+      <VendorOrdersList orders={orders} />
     </div>
   );
 };

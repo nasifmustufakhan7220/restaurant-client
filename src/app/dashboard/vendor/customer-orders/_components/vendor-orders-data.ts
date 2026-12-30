@@ -11,8 +11,11 @@ export type VendorOrder = Omit<Order, "orderStatus"> & {
   orderStatus: VendorOrderStatus;
 };
 
+// One tab above the list ("all" shows every order).
+export type VendorOrderTab = VendorOrderStatus | "all";
+
 // The tabs above the list ("all" shows every order).
-export const vendorStatusTabs: (VendorOrderStatus | "all")[] = [
+export const vendorStatusTabs: VendorOrderTab[] = [
   "all",
   "Pending",
   "Accepted",

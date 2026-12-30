@@ -1,6 +1,4 @@
 import AddMenuItemForm from "./_components/AddMenuItemForm";
-import MenuItemPreviewCard from "./_components/MenuItemPreviewCard";
-import PlanUsageCard from "./_components/PlanUsageCard";
 
 const AddMenuPage = () => {
   return (
@@ -13,12 +11,9 @@ const AddMenuPage = () => {
         </p>
       </div>
 
-      <PlanUsageCard />
 
-      {/* Stack on mobile and tablet. From `lg`, the form gets 3 parts and the preview 2. */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-[3fr_2fr] lg:items-start lg:gap-6">
         <AddMenuItemForm />
-        <MenuItemPreviewCard />
       </div>
     </div>
   );
